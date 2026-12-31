@@ -1,4 +1,4 @@
-import { Calendar, Film, Music2 } from 'lucide-react'
+import { Calendar, Film, Music2, Pencil, Trash2 } from 'lucide-react'
 import { Artwork } from '../ui/Artwork.jsx'
 import { StatusBadge } from '../ui/StatusBadge.jsx'
 import { formatReleaseDate } from '../../utils/dates.js'
@@ -7,6 +7,8 @@ export function PastReleases({
   releases = [],
   title = 'Released Archive',
   subtitle = 'Previously shipped music and film releases.',
+  onEdit,
+  onDelete,
 }) {
   return (
     <section aria-labelledby="past-releases-heading" className="space-y-4">
@@ -64,14 +66,43 @@ export function PastReleases({
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle pt-3 text-xs text-text-muted">
-                    <span className="inline-flex items-center gap-1.5">
-                      <CategoryIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                      {release.type}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 tabular-nums">
-                      <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                      {formatReleaseDate(release.releaseDate)}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="inline-flex items-center gap-1.5">
+                        <CategoryIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                        {release.type}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 tabular-nums">
+                        <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                        {formatReleaseDate(release.releaseDate)}
+                      </span>
+                    </div>
+
+                    {(onEdit || onDelete) && (
+                      <div className="flex items-center gap-1">
+                        {onEdit && (
+                          <button
+                            type="button"
+                            onClick={() => onEdit(release)}
+                            aria-label={`Edit ${release.title}`}
+                            title="Edit release"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg border border-transparent text-text-muted transition-colors hover:border-border-subtle hover:bg-surface-hover hover:text-text-primary"
+                          >
+                            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        )}
+                        {onDelete && (
+                          <button
+                            type="button"
+                            onClick={() => onDelete(release)}
+                            aria-label={`Delete ${release.title}`}
+                            title="Delete release"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg border border-transparent text-text-muted transition-colors hover:border-rose-500/30 hover:bg-rose-500/10 hover:text-rose-300"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
               </article>

@@ -6,6 +6,7 @@ export function DashboardLayout({
   activeSection,
   onSelectSection,
   counts,
+  onAddRelease,
   children,
 }) {
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -33,6 +34,7 @@ export function DashboardLayout({
         <Topbar
           activeSection={activeSection}
           onOpenMobile={() => setMobileOpen(true)}
+          onAddRelease={onAddRelease}
         />
 
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-7 sm:px-6 sm:py-9 lg:px-10 lg:py-10">
