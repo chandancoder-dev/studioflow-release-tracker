@@ -23,6 +23,23 @@
   --color-accent-blue-soft: rgba(96, 165, 250, 0.12);
   --color-accent-violet-soft: rgba(167, 139, 250, 0.12);
 
+  /* Status accents — restrained, accessible */
+  --color-status-draft: #9ca3af;
+  --color-status-draft-bg: rgba(156, 163, 175, 0.1);
+  --color-status-draft-border: rgba(156, 163, 175, 0.22);
+
+  --color-status-production: #fbbf24;
+  --color-status-production-bg: rgba(245, 158, 11, 0.11);
+  --color-status-production-border: rgba(245, 158, 11, 0.24);
+
+  --color-status-scheduled: #60a5fa;
+  --color-status-scheduled-bg: rgba(96, 165, 250, 0.12);
+  --color-status-scheduled-border: rgba(96, 165, 250, 0.26);
+
+  --color-status-released: #34d399;
+  --color-status-released-bg: rgba(52, 211, 153, 0.11);
+  --color-status-released-border: rgba(52, 211, 153, 0.24);
+
   /* Typography */
   --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-display: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -37,6 +54,9 @@
   --shadow-studio:
     0 24px 60px -24px rgba(0, 0, 0, 0.75),
     0 1px 0 0 rgba(255, 255, 255, 0.05) inset;
+  --shadow-panel:
+    0 14px 40px -24px rgba(0, 0, 0, 0.7),
+    0 1px 0 0 rgba(255, 255, 255, 0.04) inset;
   --shadow-icon:
     0 8px 24px -6px rgba(96, 165, 250, 0.25),
     0 0 0 1px rgba(255, 255, 255, 0.08) inset;
@@ -65,6 +85,7 @@
     background-color: var(--color-canvas);
     color: var(--color-text-primary);
     line-height: 1.5;
+    overflow-x: hidden;
   }
 
   ::selection {
@@ -76,4 +97,30 @@
     outline: 2px solid var(--color-accent-blue);
     outline-offset: 2px;
   }
+}
+
+/* Subtle film grain overlay for studio artwork plates */
+.artwork-grain {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 0.5px, transparent 0.5px);
+  background-size: 4px 4px;
+  opacity: 0.14;
+}
+
+/* Discreet dark scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-canvas-deep);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
 }
