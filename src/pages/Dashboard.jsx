@@ -1,14 +1,23 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Disc3, CalendarClock, Clapperboard, CheckCircle2 } from 'lucide-react'
+import {
+  Disc3,
+  CalendarClock,
+  Clapperboard,
+  CheckCircle2,
+  SearchX,
+  SlidersHorizontal,
+} from 'lucide-react'
 import { DashboardLayout } from '../components/layout/DashboardLayout.jsx'
 import { StatCard } from '../components/ui/StatCard.jsx'
 import { Toast } from '../components/ui/Toast.jsx'
+import { EmptyState } from '../components/ui/EmptyState.jsx'
 import { WelcomeSection } from '../components/dashboard/WelcomeSection.jsx'
 import { FeaturedRelease } from '../components/dashboard/FeaturedRelease.jsx'
 import { UpcomingReleases } from '../components/dashboard/UpcomingReleases.jsx'
 import { PastReleases } from '../components/dashboard/PastReleases.jsx'
 import { ReleaseModal } from '../components/releases/ReleaseModal.jsx'
 import { DeleteConfirmation } from '../components/releases/DeleteConfirmation.jsx'
+import { ReleaseFilters } from '../components/releases/ReleaseFilters.jsx'
 import { useReleases } from '../hooks/useReleases.js'
 import {
   getReleaseMetrics,
@@ -16,10 +25,16 @@ import {
   getPastReleases,
   getFeaturedRelease,
 } from '../data/releases.js'
+import {
+  FILTER_DEFAULTS,
+  filterReleases,
+  hasActiveFilters,
+} from '../utils/filters.js'
 
 export function Dashboard() {
   const { releases, addRelease, updateRelease, deleteRelease } = useReleases()
   const [activeSection, setActiveSection] = useState('overview')
+  const [filters, setFilters] = useState(FILTER_DEFAULTS)
 
   // Modal & feedback state
   const [modalState, setModalState] = useState({ isOpen: false, mode: 'create', release: null })
@@ -27,6 +42,7 @@ export function Dashboard() {
   const [toast, setToast] = useState(null)
 
   const dismissToast = useCallback(() => setToast(null), [])
+  const clearFilters = useCallback(() => setFilters(FILTER_DEFAULTS), [])
 
   const openCreateModal = useCallback(() => {
     setModalState({ isOpen: true, mode: 'create', release: null })
@@ -75,27 +91,90 @@ export function Dashboard() {
   const upcomingReleases = useMemo(() => getUpcomingReleases(releases), [releases])
   const pastReleases = useMemo(() => getPastReleases(releases), [releases])
   const featuredRelease = useMemo(() => getFeaturedRelease(releases), [releases])
+  const allOrderedReleases = useMemo(
+    () => [...upcomingReleases, ...pastReleases],
+    [upcomingReleases, pastReleases],
+  )
+
+  const filteredAll = useMemo(
+    () => filterReleases(allOrderedReleases, filters),
+    [allOrderedReleases, filters],
+  )
+  const filteredUpcoming = useMemo(
+    () => filterReleases(upcomingReleases, filters),
+    [upcomingReleases, filters],
+  )
+  const filteredPast = useMemo(
+    () => filterReleases(pastReleases, filters),
+    [pastReleases, filters],
+  )
 
   const secondaryUpcoming = useMemo(
     () => upcomingReleases.filter((r) => r.id !== featuredRelease?.id),
     [upcomingReleases, featuredRelease],
   )
 
+  const buildEmptyState = (totalInView, scopeLabel) => {
+    if (totalInView === 0) {
+      return (
+        <EmptyState
+          icon={Disc3}
+          title={`No ${scopeLabel} yet`}
+          description="Add a new music or film project to start building this slate."
+          actionLabel="Add Release"
+          onAction={openCreateModal}
+        />
+      )
+    }
+
+    const hasQuery = filters.query.trim().length > 0
+    if (hasQuery) {
+      return (
+        <EmptyState
+          icon={SearchX}
+          title={`No results for "${filters.query.trim()}"`}
+          description="Try a different title keyword or clear your active filters to see all releases in this view."
+          actionLabel="Clear Filters"
+          onAction={clearFilters}
+        />
+      )
+    }
+
+    return (
+      <EmptyState
+        icon={SlidersHorizontal}
+        title="No releases match these filters"
+        description="Adjust your type or status selections, or clear filters to restore the full list."
+        actionLabel="Clear Filters"
+        onAction={clearFilters}
+      />
+    )
+  }
+
+  const isFiltered = hasActiveFilters(filters)
+
   const renderSection = () => {
     if (activeSection === 'all') {
       return (
-        <div className="space-y-9">
+        <div className="space-y-7">
           <WelcomeSection
             eyebrow="Studio Catalog"
             title="All studio releases."
             subtitle="Complete directory of music and film projects across every stage of production."
             metrics={metrics}
           />
+          <ReleaseFilters
+            filters={filters}
+            onChange={setFilters}
+            onClear={clearFilters}
+            resultCount={filteredAll.length}
+            totalCount={allOrderedReleases.length}
+          />
           <UpcomingReleases
-            releases={[...upcomingReleases, ...pastReleases]}
+            releases={filteredAll}
             title="Complete Release Slate"
             subtitle="Every active, scheduled, draft, and released project in one ledger."
-            emptyMessage="No releases yet. Click Add Release to create your first project."
+            emptyState={buildEmptyState(allOrderedReleases.length, 'releases')}
             onEdit={openEditModal}
             onDelete={handleRequestDelete}
           />
@@ -105,22 +184,32 @@ export function Dashboard() {
 
     if (activeSection === 'upcoming') {
       return (
-        <div className="space-y-9">
+        <div className="space-y-7">
           <WelcomeSection
             eyebrow="Upcoming Slate"
             title="What's coming next."
-            subtitle="Future-dated drops, films in production, and early drafts on the calendar."
+            subtitle="Today and future-dated releases, retaining each project's explicit status."
             metrics={metrics}
           />
-          <FeaturedRelease
-            release={featuredRelease}
-            onEdit={openEditModal}
-            onDelete={handleRequestDelete}
+          <ReleaseFilters
+            filters={filters}
+            onChange={setFilters}
+            onClear={clearFilters}
+            resultCount={filteredUpcoming.length}
+            totalCount={upcomingReleases.length}
           />
+          {!isFiltered && (
+            <FeaturedRelease
+              release={featuredRelease}
+              onEdit={openEditModal}
+              onDelete={handleRequestDelete}
+            />
+          )}
           <UpcomingReleases
-            releases={upcomingReleases}
-            title="All Upcoming Projects"
+            releases={filteredUpcoming}
+            title="Upcoming Projects"
             subtitle="Ordered chronologically by target release date."
+            emptyState={buildEmptyState(upcomingReleases.length, 'upcoming releases')}
             onEdit={openEditModal}
             onDelete={handleRequestDelete}
           />
@@ -130,16 +219,24 @@ export function Dashboard() {
 
     if (activeSection === 'past') {
       return (
-        <div className="space-y-9">
+        <div className="space-y-7">
           <WelcomeSection
             eyebrow="Catalog Archive"
             title="Past releases."
             subtitle="Projects with release dates prior to today, retaining their explicit status."
           />
+          <ReleaseFilters
+            filters={filters}
+            onChange={setFilters}
+            onClear={clearFilters}
+            resultCount={filteredPast.length}
+            totalCount={pastReleases.length}
+          />
           <PastReleases
-            releases={pastReleases}
+            releases={filteredPast}
             title="Past Release Catalog"
             subtitle="Sorted by most recent release date."
+            emptyState={buildEmptyState(pastReleases.length, 'past releases')}
             onEdit={openEditModal}
             onDelete={handleRequestDelete}
           />
@@ -199,6 +296,7 @@ export function Dashboard() {
             releases={secondaryUpcoming}
             title="Upcoming Releases"
             subtitle="Next projects on the calendar following the featured premiere."
+            emptyState={buildEmptyState(secondaryUpcoming.length, 'additional upcoming releases')}
             onEdit={openEditModal}
             onDelete={handleRequestDelete}
           />
@@ -207,6 +305,7 @@ export function Dashboard() {
             releases={pastReleases}
             title="Past Releases"
             subtitle="Projects whose release date has passed."
+            emptyState={buildEmptyState(pastReleases.length, 'past releases')}
             onEdit={openEditModal}
             onDelete={handleRequestDelete}
           />

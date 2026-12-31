@@ -7,6 +7,7 @@ export function PastReleases({
   releases = [],
   title = 'Released Archive',
   subtitle = 'Previously shipped music and film releases.',
+  emptyState = null,
   onEdit,
   onDelete,
 }) {
@@ -30,9 +31,11 @@ export function PastReleases({
       </div>
 
       {releases.length === 0 ? (
-        <div className="rounded-card border border-border-subtle bg-surface/60 px-6 py-10 text-center text-sm text-text-secondary">
-          No released projects yet.
-        </div>
+        emptyState ?? (
+          <div className="rounded-card border border-border-subtle bg-surface/60 px-6 py-10 text-center text-sm text-text-secondary">
+            No released projects yet.
+          </div>
+        )
       ) : (
         <div className="grid gap-5 sm:grid-cols-2">
           {releases.map((release) => {
