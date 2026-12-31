@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Sidebar } from './Sidebar.jsx'
 import { Topbar } from './Topbar.jsx'
 
@@ -10,15 +10,6 @@ export function DashboardLayout({
   children,
 }) {
   const [mobileOpen, setMobileOpen] = useState(false)
-
-  useEffect(() => {
-    if (!mobileOpen) return
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') setMobileOpen(false)
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [mobileOpen])
 
   return (
     <div className="min-h-svh bg-canvas text-text-primary">

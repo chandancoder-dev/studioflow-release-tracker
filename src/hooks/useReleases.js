@@ -37,7 +37,14 @@ function loadInitialReleases() {
     const parsed = JSON.parse(raw)
     // Preserve valid arrays strictly — including intentionally empty [].
     if (Array.isArray(parsed)) {
-      return parsed
+      const valid = parsed.filter(
+        (item) =>
+          item &&
+          typeof item === 'object' &&
+          typeof item.id === 'string' &&
+          typeof item.title === 'string',
+      )
+      return valid.length === parsed.length ? valid : seedReleases
     }
     return seedReleases
   } catch {

@@ -1,17 +1,12 @@
-import { useEffect } from 'react'
+import { useRef } from 'react'
 import { AlertTriangle, X } from 'lucide-react'
 import { Artwork } from '../ui/Artwork.jsx'
 import { formatReleaseDate } from '../../utils/dates.js'
+import { useDialogA11y } from '../../hooks/useDialogA11y.js'
 
 export function DeleteConfirmation({ release, onCancel, onConfirm }) {
-  useEffect(() => {
-    if (!release) return
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') onCancel()
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [release, onCancel])
+  const dialogRef = useRef(null)
+  useDialogA11y(Boolean(release), onCancel, dialogRef)
 
   if (!release) return null
 
@@ -20,7 +15,7 @@ export function DeleteConfirmation({ release, onCancel, onConfirm }) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="delete-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
     >
       <div
         aria-hidden="true"
@@ -28,7 +23,10 @@ export function DeleteConfirmation({ release, onCancel, onConfirm }) {
         className="fixed inset-0 bg-black/75 backdrop-blur-xs"
       />
 
-      <div className="relative z-10 w-full max-w-md overflow-hidden rounded-[1.5rem] border border-border-strong bg-surface p-6 shadow-studio">
+      <div
+        ref={dialogRef}
+        className="relative z-10 w-full max-w-md overflow-hidden rounded-[1.5rem] border border-border-strong bg-surface p-5 shadow-studio sm:p-6"
+      >
         <div className="flex items-start justify-between gap-4">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-500/25 bg-rose-500/10 text-rose-400">
             <AlertTriangle className="h-5 w-5" strokeWidth={1.9} aria-hidden="true" />
@@ -70,6 +68,7 @@ export function DeleteConfirmation({ release, onCancel, onConfirm }) {
           <button
             type="button"
             onClick={onCancel}
+            autoFocus
             className="rounded-xl border border-border-subtle bg-transparent px-4 py-2.5 text-sm font-medium text-text-secondary transition-colors hover:border-border-strong hover:bg-surface-hover hover:text-text-primary"
           >
             Cancel

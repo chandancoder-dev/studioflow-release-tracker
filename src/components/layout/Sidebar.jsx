@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import {
   Clapperboard,
   LayoutGrid,
@@ -6,6 +7,7 @@ import {
   CheckCircle2,
   X,
 } from 'lucide-react'
+import { useDialogA11y } from '../../hooks/useDialogA11y.js'
 
 const NAV_ITEMS = [
   { id: 'overview', label: 'Overview', icon: LayoutGrid },
@@ -160,6 +162,9 @@ export function Sidebar({
   mobileOpen,
   onCloseMobile,
 }) {
+  const drawerRef = useRef(null)
+  useDialogA11y(mobileOpen, onCloseMobile, drawerRef)
+
   return (
     <>
       {/* Desktop rail */}
@@ -185,7 +190,10 @@ export function Sidebar({
             onClick={onCloseMobile}
             className="fixed inset-0 bg-black/70 backdrop-blur-xs"
           />
-          <aside className="relative z-10 flex w-72 max-w-[85vw] flex-col border-r border-border-strong bg-canvas-deep shadow-2xl">
+          <aside
+            ref={drawerRef}
+            className="relative z-10 flex w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-border-strong bg-canvas-deep shadow-2xl"
+          >
             <SidebarContent
               activeSection={activeSection}
               onSelectSection={onSelectSection}

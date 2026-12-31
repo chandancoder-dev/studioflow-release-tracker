@@ -1,16 +1,11 @@
-import { useEffect } from 'react'
+import { useRef } from 'react'
 import { X } from 'lucide-react'
 import { ReleaseForm } from './ReleaseForm.jsx'
+import { useDialogA11y } from '../../hooks/useDialogA11y.js'
 
 export function ReleaseModal({ isOpen, mode = 'create', release = null, onClose, onSave }) {
-  useEffect(() => {
-    if (!isOpen) return
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
+  const dialogRef = useRef(null)
+  useDialogA11y(isOpen, onClose, dialogRef)
 
   if (!isOpen) return null
 
@@ -21,7 +16,7 @@ export function ReleaseModal({ isOpen, mode = 'create', release = null, onClose,
       role="dialog"
       aria-modal="true"
       aria-labelledby="release-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
     >
       <div
         aria-hidden="true"
@@ -29,16 +24,19 @@ export function ReleaseModal({ isOpen, mode = 'create', release = null, onClose,
         className="fixed inset-0 bg-black/75 backdrop-blur-xs"
       />
 
-      <div className="relative z-10 flex max-h-[90svh] w-full max-w-xl flex-col overflow-hidden rounded-[1.5rem] border border-border-strong bg-surface shadow-studio">
+      <div
+        ref={dialogRef}
+        className="relative z-10 flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden rounded-[1.5rem] border border-border-strong bg-surface shadow-studio"
+      >
         {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-border-subtle px-5 py-4 sm:px-6 sm:py-5">
-          <div>
+          <div className="min-w-0 flex-1">
             <p className="text-[11px] font-medium tracking-[0.14em] text-accent-blue uppercase">
               {isEdit ? 'Edit Project' : 'New Project'}
             </p>
             <h2
               id="release-modal-title"
-              className="mt-1 font-display text-xl font-semibold tracking-tight text-text-primary"
+              className="mt-1 truncate font-display text-xl font-semibold tracking-tight text-text-primary"
             >
               {isEdit ? `Edit "${release.title}"` : 'Add Release'}
             </h2>
@@ -55,7 +53,7 @@ export function ReleaseModal({ isOpen, mode = 'create', release = null, onClose,
         </div>
 
         {/* Body */}
-        <div className="overflow-y-auto px-5 py-5 sm:px-6">
+        <div className="overflow-y-auto overscroll-contain px-5 py-5 sm:px-6">
           <ReleaseForm
             key={isEdit ? release.id : 'new'}
             initialValues={isEdit ? release : null}
