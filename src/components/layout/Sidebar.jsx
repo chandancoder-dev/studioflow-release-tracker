@@ -18,7 +18,7 @@ function SidebarContent({ activeSection, onSelectSection, counts, onCloseMobile 
   const getCount = (id) => {
     if (id === 'all') return counts.total
     if (id === 'upcoming') return counts.upcoming
-    if (id === 'past') return counts.released
+    if (id === 'past') return counts.past
     return null
   }
 

@@ -1,4 +1,4 @@
-import { Calendar, Film, Music2 } from 'lucide-react'
+import { Calendar, Film, Music2, Pencil, Trash2 } from 'lucide-react'
 import { Artwork } from '../ui/Artwork.jsx'
 import { StatusBadge } from '../ui/StatusBadge.jsx'
 import { formatReleaseDate } from '../../utils/dates.js'
@@ -8,6 +8,8 @@ export function UpcomingReleases({
   title = 'Upcoming Slate',
   subtitle = 'Active and scheduled projects moving toward release.',
   emptyMessage = 'No upcoming releases on the slate.',
+  onEdit,
+  onDelete,
 }) {
   return (
     <section aria-labelledby="upcoming-releases-heading" className="space-y-4">
@@ -67,7 +69,7 @@ export function UpcomingReleases({
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 pl-[4.25rem] sm:flex-nowrap sm:justify-end sm:gap-5 sm:pl-0">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pl-[4.25rem] sm:flex-nowrap sm:justify-end sm:gap-4 sm:pl-0">
                     <div className="flex items-center gap-1.5 text-xs text-text-secondary tabular-nums">
                       <Calendar className="h-3.5 w-3.5 shrink-0 text-text-muted" aria-hidden="true" />
                       <span className="whitespace-nowrap">
@@ -78,6 +80,33 @@ export function UpcomingReleases({
                     <div className="flex min-w-[116px] justify-end">
                       <StatusBadge status={release.status} />
                     </div>
+
+                    {(onEdit || onDelete) && (
+                      <div className="flex items-center gap-1">
+                        {onEdit && (
+                          <button
+                            type="button"
+                            onClick={() => onEdit(release)}
+                            aria-label={`Edit ${release.title}`}
+                            title="Edit release"
+                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-text-muted transition-colors hover:border-border-subtle hover:bg-surface-hover hover:text-text-primary"
+                          >
+                            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        )}
+                        {onDelete && (
+                          <button
+                            type="button"
+                            onClick={() => onDelete(release)}
+                            aria-label={`Delete ${release.title}`}
+                            title="Delete release"
+                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-text-muted transition-colors hover:border-rose-500/30 hover:bg-rose-500/10 hover:text-rose-300"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </li>
               )

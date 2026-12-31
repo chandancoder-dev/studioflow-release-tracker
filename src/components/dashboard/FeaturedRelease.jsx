@@ -1,9 +1,9 @@
-import { Calendar, Clock3, Film, Music2, Sparkles } from 'lucide-react'
+import { Calendar, Clock3, Film, Music2, Pencil, Sparkles, Trash2 } from 'lucide-react'
 import { Artwork } from '../ui/Artwork.jsx'
 import { StatusBadge } from '../ui/StatusBadge.jsx'
 import { formatLongDate, formatRelativeCountdown } from '../../utils/dates.js'
 
-export function FeaturedRelease({ release }) {
+export function FeaturedRelease({ release, onEdit, onDelete }) {
   if (!release) return null
 
   const CategoryIcon = release.discipline === 'Music' ? Music2 : Film
@@ -105,6 +105,33 @@ export function FeaturedRelease({ release }) {
                   {release.discipline} Studio
                 </p>
               </div>
+
+              {(onEdit || onDelete) && (
+                <div className="ml-auto flex items-center gap-2">
+                  {onEdit && (
+                    <button
+                      type="button"
+                      onClick={() => onEdit(release)}
+                      aria-label={`Edit ${release.title}`}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-surface/80 px-3 py-2 text-xs font-medium text-text-secondary transition-colors hover:border-border-strong hover:bg-surface-hover hover:text-text-primary"
+                    >
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Edit</span>
+                    </button>
+                  )}
+                  {onDelete && (
+                    <button
+                      type="button"
+                      onClick={() => onDelete(release)}
+                      aria-label={`Delete ${release.title}`}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-surface/80 px-3 py-2 text-xs font-medium text-text-secondary transition-colors hover:border-rose-500/35 hover:bg-rose-500/10 hover:text-rose-300"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Delete</span>
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         </div>

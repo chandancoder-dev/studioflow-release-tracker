@@ -1,4 +1,4 @@
-import { Menu, Calendar, ChevronRight } from 'lucide-react'
+import { Menu, Calendar, ChevronRight, Plus } from 'lucide-react'
 import { formatTodayLabel } from '../../utils/dates.js'
 
 const SECTION_LABELS = {
@@ -8,7 +8,7 @@ const SECTION_LABELS = {
   past: 'Past Releases',
 }
 
-export function Topbar({ activeSection, onOpenMobile }) {
+export function Topbar({ activeSection, onOpenMobile, onAddRelease }) {
   const currentLabel = SECTION_LABELS[activeSection] ?? 'Overview'
   const todayLabel = formatTodayLabel()
 
@@ -39,15 +39,25 @@ export function Topbar({ activeSection, onOpenMobile }) {
           </div>
         </div>
 
-        {/* Right: current date + profile */}
-        <div className="flex shrink-0 items-center gap-4">
+        {/* Right: current date + Add Release + profile */}
+        <div className="flex shrink-0 items-center gap-3 sm:gap-4">
           <div className="hidden items-center gap-2 rounded-full border border-border-subtle bg-surface/75 px-3 py-1.5 text-xs text-text-secondary md:flex">
             <Calendar className="h-3.5 w-3.5 text-text-muted" aria-hidden="true" />
             <span className="tabular-nums">{todayLabel}</span>
           </div>
 
+          <button
+            type="button"
+            onClick={onAddRelease}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-accent-blue to-accent-violet px-3 py-2 text-xs font-semibold text-canvas-deep shadow-lg shadow-accent-blue/15 transition-all hover:brightness-110 active:scale-[0.98] sm:px-3.5 sm:text-sm"
+          >
+            <Plus className="h-4 w-4 shrink-0" strokeWidth={2.4} aria-hidden="true" />
+            <span className="hidden sm:inline">Add Release</span>
+            <span className="sm:hidden">Add</span>
+          </button>
+
           <div className="flex items-center gap-2.5">
-            <div className="hidden text-right sm:block">
+            <div className="hidden text-right xl:block">
               <p className="text-xs font-medium text-text-primary leading-tight">
                 Chandan K R
               </p>
