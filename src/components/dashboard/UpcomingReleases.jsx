@@ -8,6 +8,7 @@ export function UpcomingReleases({
   title = 'Upcoming Slate',
   subtitle = 'Active and scheduled projects moving toward release.',
   emptyMessage = 'No upcoming releases on the slate.',
+  emptyState = null,
   onEdit,
   onDelete,
 }) {
@@ -30,12 +31,16 @@ export function UpcomingReleases({
         </span>
       </div>
 
-      <div className="overflow-hidden rounded-card border border-border-subtle bg-surface shadow-panel">
-        {releases.length === 0 ? (
-          <p className="px-6 py-10 text-center text-sm text-text-secondary">
-            {emptyMessage}
-          </p>
-        ) : (
+      {releases.length === 0 ? (
+        emptyState ?? (
+          <div className="overflow-hidden rounded-card border border-border-subtle bg-surface shadow-panel">
+            <p className="px-6 py-10 text-center text-sm text-text-secondary">
+              {emptyMessage}
+            </p>
+          </div>
+        )
+      ) : (
+        <div className="overflow-hidden rounded-card border border-border-subtle bg-surface shadow-panel">
           <ul role="list" className="divide-y divide-border-subtle">
             {releases.map((release) => {
               const CategoryIcon = release.discipline === 'Music' ? Music2 : Film
@@ -112,8 +117,8 @@ export function UpcomingReleases({
               )
             })}
           </ul>
-        )}
-      </div>
+        </div>
+      )}
     </section>
   )
 }
