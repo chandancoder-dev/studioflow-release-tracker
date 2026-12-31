@@ -107,7 +107,7 @@ export function FeaturedRelease({ release, onEdit, onDelete }) {
               </div>
 
               {(onEdit || onDelete) && (
-                <div className="ml-auto flex items-center gap-2">
+                <div className="flex w-full items-center gap-2 pt-1 sm:ml-auto sm:w-auto sm:pt-0">
                   {onEdit && (
                     <button
                       type="button"

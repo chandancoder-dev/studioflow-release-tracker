@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AlertCircle } from 'lucide-react'
+import { AlertCircle, ChevronDown } from 'lucide-react'
 import {
   RELEASE_STATUS_OPTIONS,
   RELEASE_STATUSES,
@@ -135,21 +135,27 @@ export function ReleaseForm({ initialValues = null, onSubmit, onCancel, submitLa
           >
             Release Type <span className="text-accent-violet">*</span>
           </label>
-          <select
-            id="release-type"
-            name="type"
-            value={values.type}
-            onChange={(e) => handleChange('type', e.target.value)}
-            aria-invalid={Boolean(errors.type)}
-            aria-describedby={errors.type ? 'error-type' : undefined}
-            className={`${inputBase} ${errors.type ? 'border-rose-500/60' : 'border-border-subtle hover:border-border-strong'}`}
-          >
-            {RELEASE_TYPE_OPTIONS.map((typeOption) => (
-              <option key={typeOption} value={typeOption} className="bg-surface text-text-primary">
-                {typeOption}
-              </option>
-            ))}
-          </select>
+          <div className="relative">
+            <select
+              id="release-type"
+              name="type"
+              value={values.type}
+              onChange={(e) => handleChange('type', e.target.value)}
+              aria-invalid={Boolean(errors.type)}
+              aria-describedby={errors.type ? 'error-type' : undefined}
+              className={`${inputBase} appearance-none pr-9 ${errors.type ? 'border-rose-500/60' : 'border-border-subtle hover:border-border-strong'}`}
+            >
+              {RELEASE_TYPE_OPTIONS.map((typeOption) => (
+                <option key={typeOption} value={typeOption} className="bg-surface text-text-primary">
+                  {typeOption}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-text-muted"
+              aria-hidden="true"
+            />
+          </div>
           {fieldError('type')}
         </div>
 
@@ -160,21 +166,27 @@ export function ReleaseForm({ initialValues = null, onSubmit, onCancel, submitLa
           >
             Release Status <span className="text-accent-violet">*</span>
           </label>
-          <select
-            id="release-status"
-            name="status"
-            value={values.status}
-            onChange={(e) => handleChange('status', e.target.value)}
-            aria-invalid={Boolean(errors.status)}
-            aria-describedby={errors.status ? 'error-status' : undefined}
-            className={`${inputBase} ${errors.status ? 'border-rose-500/60' : 'border-border-subtle hover:border-border-strong'}`}
-          >
-            {RELEASE_STATUS_OPTIONS.map((statusOption) => (
-              <option key={statusOption} value={statusOption} className="bg-surface text-text-primary">
-                {statusOption}
-              </option>
-            ))}
-          </select>
+          <div className="relative">
+            <select
+              id="release-status"
+              name="status"
+              value={values.status}
+              onChange={(e) => handleChange('status', e.target.value)}
+              aria-invalid={Boolean(errors.status)}
+              aria-describedby={errors.status ? 'error-status' : undefined}
+              className={`${inputBase} appearance-none pr-9 ${errors.status ? 'border-rose-500/60' : 'border-border-subtle hover:border-border-strong'}`}
+            >
+              {RELEASE_STATUS_OPTIONS.map((statusOption) => (
+                <option key={statusOption} value={statusOption} className="bg-surface text-text-primary">
+                  {statusOption}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-text-muted"
+              aria-hidden="true"
+            />
+          </div>
           {fieldError('status')}
         </div>
       </div>
